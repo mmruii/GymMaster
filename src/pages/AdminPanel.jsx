@@ -54,7 +54,7 @@ export default function AdminPanel() {
       setUsers((prev) =>
         prev.map((u) => u.uid === targetUid ? { ...u, rol: newRole } : u)
       )
-      setRoleMsg('Rol actualizado. El cambio tomará efecto en el próximo inicio de sesión del usuario.')
+      setRoleMsg('Rol actualizado. El cambio tomará efecto cuando el usuario recargue la página.')
     } catch (err) {
       setError(`No se pudo cambiar el rol. ${err.message}`)
     }

@@ -1,17 +1,19 @@
-import { collection, getDocs, query, orderBy, limit, startAfter } from 'firebase/firestore'
-import { getFunctions, httpsCallable } from 'firebase/functions'
-import { db, app } from '../firebase'
-
-const functions = getFunctions(app)
+import {
+  collection, getDocs, doc, updateDoc,
+  query, orderBy, limit, startAfter,
+} from 'firebase/firestore'
+import { db } from '../firebase'
 
 /**
  * Devuelve los primeros 20 usuarios ordenados por fechaAlta asc.
- * Admin only (Firestore rules: allow list if admin).
+ * Admin only (Firestore rules: allow list if isAdmin()).
  */
 export async function getUsers(lastDoc = null) {
   let q = query(collection(db, 'usuarios'), orderBy('fechaAlta', 'asc'), limit(20))
-  if (lastDoc) q = query(collection(db, 'usuarios'), orderBy('fechaAlta', 'asc'), startAfter(lastDoc), limit(20))
-
+  if (lastDoc) q = query(
+    collection(db, 'usuarios'), orderBy('fechaAlta', 'asc'),
+    startAfter(lastDoc), limit(20)
+  )
   const snap = await getDocs(q)
   return {
     users:   snap.docs.map((d) => ({ uid: d.id, ...d.data() })),
@@ -21,10 +23,10 @@ export async function getUsers(lastDoc = null) {
 }
 
 /**
- * Cambia el rol de un usuario via Cloud Function callable.
- * La CF actualiza Custom Claim + campo rol en Firestore simultáneamente.
+ * Cambia el rol de un usuario directamente en Firestore.
+ * (Sin Cloud Functions — Firestore rules permiten que admin cambie solo el campo rol de otros)
+ * El cambio toma efecto la próxima vez que el usuario afectado recargue la página.
  */
 export async function changeUserRole(targetUid, newRole) {
-  const fn = httpsCallable(functions, 'changeUserRole')
-  return fn({ targetUid, newRole })
+  await updateDoc(doc(db, 'usuarios', targetUid), { rol: newRole })
 }

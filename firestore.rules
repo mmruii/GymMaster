@@ -2,6 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Helper: verifica si el caller es admin leyendo su doc de Firestore
+    function isAdmin() {
+      return request.auth != null
+          && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+          && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == "admin";
+    }
+
     // Documento de prueba para validar conectividad (Fase 0)
     match /test/{document} {
       allow read: if true;
@@ -10,25 +17,29 @@ service cloud.firestore {
 
     // Usuarios
     match /usuarios/{userId} {
-      // El usuario solo puede crear su propio documento
-      // rol forzado a "usuario"; solo campos permitidos
+
       allow create: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.data.rol == "usuario"
                     && request.resource.data.keys().hasOnly(["email","rol","fechaAlta"]);
 
-      // El usuario puede leer su propio documento; admin puede listar todos
-      allow read:   if request.auth != null && request.auth.uid == userId;
-      allow list:   if request.auth != null && request.auth.token.role == "admin";
+      allow get:  if request.auth != null
+                  && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
 
-      // Nadie puede cambiar el campo rol desde el cliente (solo Cloud Function)
       allow update: if request.auth != null
-                    && request.auth.uid == userId
-                    && !("rol" in request.resource.data.diff(resource.data).affectedKeys());
+                    && (
+                      (request.auth.uid == userId
+                       && !("rol" in request.resource.data.diff(resource.data).affectedKeys()))
+                      ||
+                      (isAdmin()
+                       && request.auth.uid != userId
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["rol"])
+                       && request.resource.data.rol in ["usuario", "admin"])
+                    );
 
       allow delete: if false;
 
-      // Rutinas de cada usuario
       match /rutinas/{rutinaId} {
 
         allow create: if request.auth != null
@@ -36,9 +47,10 @@ service cloud.firestore {
                       && request.resource.data.nombre.trim() != ""
                       && request.resource.data.uid == request.auth.uid;
 
-        allow read: if request.auth != null
-                    && (request.auth.uid == userId
-                        || request.auth.token.role == "admin");
+        allow get:  if request.auth != null
+                    && (request.auth.uid == userId || isAdmin());
+        allow list: if request.auth != null
+                    && (request.auth.uid == userId || isAdmin());
 
         allow update: if request.auth != null
                       && request.auth.uid == userId
@@ -46,10 +58,8 @@ service cloud.firestore {
                           || request.resource.data.nombre.trim() != "");
 
         allow delete: if request.auth != null
-                      && (request.auth.uid == userId
-                          || request.auth.token.role == "admin");
+                      && (request.auth.uid == userId || isAdmin());
 
-        // Ejercicios dentro de cada rutina
         match /ejercicios/{ejercicioId} {
 
           allow create, update: if request.auth != null
@@ -60,21 +70,19 @@ service cloud.firestore {
                                 && request.resource.data.repeticiones is int
                                 && request.resource.data.repeticiones > 0;
 
-          allow read: if request.auth != null
-                      && (request.auth.uid == userId
-                          || request.auth.token.role == "admin");
+          allow get:  if request.auth != null
+                      && (request.auth.uid == userId || isAdmin());
+          allow list: if request.auth != null
+                      && (request.auth.uid == userId || isAdmin());
 
-          // Solo el propietario puede eliminar ejercicios individualmente
-          // (admin elimina vía borrar la rutina completa → Cloud Function)
-          allow delete: if request.auth != null
-                        && request.auth.uid == userId;
+          allow delete: if request.auth != null && request.auth.uid == userId;
         }
       }
     }
 
-    // Estadísticas globales — solo lectura para admin; escritura solo por Cloud Functions
+    // Estadísticas globales — solo lectura para admin
     match /stats/{document} {
-      allow read:  if request.auth != null && request.auth.token.role == "admin";
+      allow read:  if isAdmin();
       allow write: if false;
     }
 

@@ -1,6 +1,6 @@
 import {
   collection, addDoc, updateDoc, deleteDoc,
-  doc, query, orderBy, getDocs, serverTimestamp,
+  doc, query, orderBy, getDocs, serverTimestamp, writeBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase'
 
@@ -42,9 +42,17 @@ export async function updateRutina(uid, rutinaId, data) {
 }
 
 /**
- * Elimina una rutina (la Cloud Function se encarga de los ejercicios en cascada).
+ * Elimina una rutina con cascade delete de sus ejercicios (sin Cloud Functions).
  */
 export async function deleteRutina(uid, rutinaId) {
-  const ref = doc(db, 'usuarios', uid, 'rutinas', rutinaId)
-  return deleteDoc(ref)
+  // 1. Eliminar todos los ejercicios primero (cascade en cliente)
+  const ejerciciosColl = collection(db, 'usuarios', uid, 'rutinas', rutinaId, 'ejercicios')
+  const snap = await getDocs(ejerciciosColl)
+  if (!snap.empty) {
+    const batch = writeBatch(db)
+    snap.docs.forEach((d) => batch.delete(d.ref))
+    await batch.commit()
+  }
+  // 2. Eliminar la rutina
+  await deleteDoc(doc(db, 'usuarios', uid, 'rutinas', rutinaId))
 }
