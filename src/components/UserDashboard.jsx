@@ -6,10 +6,9 @@ import { getUserSummary } from '../services/stats'
 export default function UserDashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
-
-  const [summary,  setSummary]  = useState(null)
-  const [loading,  setLoading]  = useState(true)
-  const [error,    setError]    = useState(null)
+  const [summary, setSummary] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error,   setError]   = useState(null)
 
   useEffect(() => {
     getUserSummary(user.uid)
@@ -20,35 +19,46 @@ export default function UserDashboard() {
 
   return (
     <div>
-      <p><strong>Email:</strong> {user.email}</p>
-      <p><strong>Rol:</strong> usuario</p>
+      <div style={{ marginBottom: '1.5rem' }}>
+        <p style={{ fontSize: '.8125rem', color: 'var(--text-3)', marginBottom: '.25rem' }}>Cuenta</p>
+        <p style={{ fontWeight: 600, color: 'var(--text)', margin: 0 }}>{user.email}</p>
+        <span className="badge badge-purple" style={{ marginTop: '.4rem' }}>usuario</span>
+      </div>
 
-      <hr style={{ margin: '1rem 0' }} />
+      <hr className="divider" />
+      <p className="section-title">Resumen</p>
 
-      {loading && <p>Cargando resumen…</p>}
-
-      {error && <p style={{ color: 'orange' }}>{error}</p>}
+      {loading && <p className="loading">Cargando…</p>}
+      {error   && <div className="alert alert-error">{error}</div>}
 
       {!loading && !error && summary && (
         <>
-          <p><strong>Total de rutinas:</strong> {summary.totalRutinas}</p>
+          <div className="stat-grid">
+            <div className="stat-card">
+              <div className="stat-label">Mis rutinas</div>
+              <div className="stat-value">{summary.totalRutinas}</div>
+            </div>
+            {summary.ultimaRutina && (
+              <div className="stat-card" style={{ gridColumn: 'span 2' }}>
+                <div className="stat-label">Última modificada</div>
+                <div style={{ fontWeight: 600, fontSize: '1rem', marginTop: '.25rem' }}>
+                  {summary.ultimaRutina.nombre}
+                </div>
+              </div>
+            )}
+          </div>
 
           {summary.totalRutinas === 0 ? (
-            <div style={{ textAlign: 'center', padding: '1rem', color: '#888' }}>
-              <p>Todavía no tenés rutinas.</p>
-              <button onClick={() => navigate('/rutinas')}>Crear primera rutina</button>
+            <div className="empty-state">
+              <p>Todavía no tenés rutinas creadas.</p>
+              <button className="btn btn-primary" onClick={() => navigate('/rutinas')}>
+                Crear primera rutina
+              </button>
             </div>
           ) : (
-            <>
-              {summary.ultimaRutina && (
-                <p>
-                  <strong>Última rutina modificada:</strong> {summary.ultimaRutina.nombre}
-                </p>
-              )}
-              <button onClick={() => navigate('/rutinas')} style={{ marginTop: '0.5rem' }}>
-                Mis Rutinas →
-              </button>
-            </>
+            <button className="btn btn-outline" onClick={() => navigate('/rutinas')}>
+              Ver mis rutinas →
+            </button>
           )}
         </>
       )}

@@ -6,7 +6,6 @@ import { getUsers, changeUserRole } from '../services/admin'
 
 export default function AdminPanel() {
   const { user } = useAuth()
-
   const [users,    setUsers]    = useState([])
   const [lastDoc,  setLastDoc]  = useState(null)
   const [hasMore,  setHasMore]  = useState(false)
@@ -15,97 +14,72 @@ export default function AdminPanel() {
   const [error,    setError]    = useState(null)
   const [roleMsg,  setRoleMsg]  = useState(null)
 
-  const loadUsers = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+  const load = useCallback(async () => {
+    setLoading(true); setError(null)
     try {
-      const result = await getUsers()
-      setUsers(result.users)
-      setLastDoc(result.lastDoc)
-      setHasMore(result.hasMore)
-    } catch (err) {
-      setError(`No se pudo cargar la lista de usuarios. ${err.message}`)
-    } finally {
-      setLoading(false)
-    }
+      const r = await getUsers()
+      setUsers(r.users); setLastDoc(r.lastDoc); setHasMore(r.hasMore)
+    } catch (err) { setError(`No se pudo cargar la lista. ${err.message}`) }
+    finally { setLoading(false) }
   }, [])
 
-  useEffect(() => { loadUsers() }, [loadUsers])
+  useEffect(() => { load() }, [load])
 
   async function handleLoadMore() {
     setLoadMore(true)
     try {
-      const result = await getUsers(lastDoc)
-      setUsers((prev) => [...prev, ...result.users])
-      setLastDoc(result.lastDoc)
-      setHasMore(result.hasMore)
-    } catch (err) {
-      setError(`Error al cargar más usuarios. ${err.message}`)
-    } finally {
-      setLoadMore(false)
-    }
+      const r = await getUsers(lastDoc)
+      setUsers(p => [...p, ...r.users]); setLastDoc(r.lastDoc); setHasMore(r.hasMore)
+    } catch (err) { setError(err.message) }
+    finally { setLoadMore(false) }
   }
 
-  async function handleRoleChange(targetUid, newRole) {
-    setRoleMsg(null)
+  async function handleRoleChange(uid, newRole) {
+    setRoleMsg(null); setError(null)
     try {
-      await changeUserRole(targetUid, newRole)
-      // Actualizar el rol en el estado local sin recargar
-      setUsers((prev) =>
-        prev.map((u) => u.uid === targetUid ? { ...u, rol: newRole } : u)
-      )
-      setRoleMsg('Rol actualizado. El cambio tomará efecto cuando el usuario recargue la página.')
-    } catch (err) {
-      setError(`No se pudo cambiar el rol. ${err.message}`)
-    }
+      await changeUserRole(uid, newRole)
+      setUsers(p => p.map(u => u.uid === uid ? { ...u, rol: newRole } : u))
+      setRoleMsg('Rol actualizado. El cambio toma efecto cuando el usuario recargue la página.')
+    } catch (err) { setError(`No se pudo cambiar el rol. ${err.message}`) }
   }
 
   return (
     <>
       <Navbar />
-      <main style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }}>
-        <h1>Panel de Administración</h1>
+      <div className="page-wide">
+        <div className="page-header"><h1>Panel de Administración</h1></div>
 
-        {roleMsg && <p style={{ color: 'green', marginBottom: '1rem' }}>{roleMsg}</p>}
-        {error   && <p style={{ color: 'red',   marginBottom: '1rem' }}>{error}</p>}
+        {roleMsg && <div className="alert alert-success">{roleMsg}</div>}
+        {error   && <div className="alert alert-error">{error}</div>}
 
         {loading ? (
-          <p>Cargando usuarios…</p>
+          <p className="loading">Cargando usuarios…</p>
         ) : (
-          <>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr style={{ borderBottom: '2px solid #ddd', textAlign: 'left' }}>
-                  <th style={{ padding: '0.5rem' }}>Email</th>
-                  <th style={{ padding: '0.5rem' }}>Rol</th>
-                  <th style={{ padding: '0.5rem' }}>Fecha alta</th>
-                  <th style={{ padding: '0.5rem' }}>Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((u) => (
-                  <UserRow
-                    key={u.uid}
-                    usuario={u}
-                    currentUid={user.uid}
-                    onRoleChange={handleRoleChange}
-                  />
-                ))}
-              </tbody>
-            </table>
-
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Email</th><th>Rol</th><th>Fecha alta</th><th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map(u => (
+                    <UserRow key={u.uid} usuario={u} currentUid={user.uid} onRoleChange={handleRoleChange} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {hasMore && (
-              <button
-                onClick={handleLoadMore}
-                disabled={loadMore}
-                style={{ marginTop: '1rem' }}
-              >
-                {loadMore ? 'Cargando…' : 'Cargar más'}
-              </button>
+              <div style={{ padding: '1rem', borderTop: '1px solid var(--border)' }}>
+                <button className="btn btn-outline btn-sm" onClick={handleLoadMore} disabled={loadMore}>
+                  {loadMore ? 'Cargando…' : 'Cargar más'}
+                </button>
+              </div>
             )}
-          </>
+          </div>
         )}
-      </main>
+      </div>
     </>
   )
 }

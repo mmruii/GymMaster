@@ -67,11 +67,12 @@ export async function ensureUserDocument(user) {
 }
 
 /**
- * Inicia sesión y verifica la existencia del documento Firestore.
+ * Inicia sesión. ensureUserDocument NO bloquea el login si falla.
  */
 export async function loginUser(email, password) {
   const credential = await signInWithEmailAndPassword(auth, email, password)
-  await ensureUserDocument(credential.user)
+  // Intento silencioso — si falla, el usuario igual puede entrar
+  ensureUserDocument(credential.user).catch(() => {})
   return credential
 }
 

@@ -6,7 +6,6 @@ import { getGlobalStats } from '../services/stats'
 export default function AdminDashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
-
   const [stats,   setStats]   = useState(null)
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState(null)
@@ -20,24 +19,33 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <p><strong>Email:</strong> {user.email}</p>
-      <p><strong>Rol:</strong> admin</p>
+      <div style={{ marginBottom: '1.5rem' }}>
+        <p style={{ fontSize: '.8125rem', color: 'var(--text-3)', marginBottom: '.25rem' }}>Cuenta</p>
+        <p style={{ fontWeight: 600, color: 'var(--text)', margin: 0 }}>{user.email}</p>
+        <span className="badge badge-red" style={{ marginTop: '.4rem' }}>admin</span>
+      </div>
 
-      <hr style={{ margin: '1rem 0' }} />
-      <h2>Estadísticas globales</h2>
+      <hr className="divider" />
+      <p className="section-title">Estadísticas globales</p>
 
-      {loading && <p>Cargando estadísticas…</p>}
-      {error   && <p style={{ color: 'orange' }}>{error}</p>}
+      {loading && <p className="loading">Cargando…</p>}
+      {error   && <div className="alert alert-error">{error}</div>}
 
       {!loading && !error && stats && (
-        <>
-          <p><strong>Usuarios registrados:</strong> {stats.totalUsuarios}</p>
-          <p><strong>Rutinas en la plataforma:</strong> {stats.totalRutinas}</p>
-        </>
+        <div className="stat-grid">
+          <div className="stat-card">
+            <div className="stat-label">Usuarios registrados</div>
+            <div className="stat-value">{stats.totalUsuarios ?? '—'}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Rutinas en la plataforma</div>
+            <div className="stat-value">{stats.totalRutinas ?? '—'}</div>
+          </div>
+        </div>
       )}
 
-      <hr style={{ margin: '1rem 0' }} />
-      <button onClick={() => navigate('/admin')} style={{ marginTop: '0.5rem' }}>
+      <hr className="divider" />
+      <button className="btn btn-primary" onClick={() => navigate('/admin')}>
         Panel de administración →
       </button>
     </div>

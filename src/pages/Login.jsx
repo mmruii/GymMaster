@@ -6,21 +6,23 @@ import { loginUser, resetPassword } from '../services/auth'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function firebaseLoginErrorMsg(code) {
-  // Mensaje genérico: no revelar si el email existe
-  const generic = [
-    'auth/wrong-password',
-    'auth/user-not-found',
-    'auth/invalid-credential',
-    'auth/invalid-email',
+  const credentialErrors = [
+    'auth/wrong-password', 'auth/user-not-found',
+    'auth/invalid-credential', 'auth/invalid-email',
   ]
-  if (generic.includes(code))
-    return 'Email o contraseña incorrectos.'
-  return 'No se pudo iniciar sesión. Verificá tu conexión e intentá de nuevo.'
+  if (credentialErrors.includes(code)) return 'Email o contraseña incorrectos.'
+  if (code === 'auth/operation-not-allowed')
+    return 'El inicio de sesión con email no está habilitado. Activalo en Firebase Console → Authentication → Sign-in method.'
+  if (code === 'auth/too-many-requests')
+    return 'Demasiados intentos fallidos. Esperá unos minutos e intentá de nuevo.'
+  if (code === 'auth/network-request-failed')
+    return 'Error de red. Verificá tu conexión e intentá de nuevo.'
+  return `No se pudo iniciar sesión. (${code ?? 'error desconocido'})`
 }
 
 export default function Login() {
-  const navigate  = useNavigate()
-  const location  = useLocation()
+  const navigate = useNavigate()
+  const location = useLocation()
   const { user, loading: authLoading } = useAuth()
 
   const [email,   setEmail]   = useState('')
@@ -28,62 +30,40 @@ export default function Login() {
   const [error,   setError]   = useState(null)
   const [loading, setLoading] = useState(false)
 
-  // Recuperación de contraseña
-  const [showReset,        setShowReset]        = useState(false)
-  const [resetEmail,       setResetEmail]       = useState('')
-  const [resetMsg,         setResetMsg]         = useState(null)
-  const [resetError,       setResetError]       = useState(null)
-  const [resetLoading,     setResetLoading]     = useState(false)
+  const [showReset,    setShowReset]    = useState(false)
+  const [resetEmail,   setResetEmail]   = useState('')
+  const [resetMsg,     setResetMsg]     = useState(null)
+  const [resetError,   setResetError]   = useState(null)
+  const [resetLoading, setResetLoading] = useState(false)
 
-  // T010 — guard: si ya hay sesión, redirigir
   useEffect(() => {
     if (!authLoading && user) navigate('/home', { replace: true })
   }, [user, authLoading, navigate])
 
-  // --- Login ---
   async function handleSubmit(e) {
     e.preventDefault()
     setError(null)
-
-    // T013 — validación inline de email
-    if (!EMAIL_RE.test(email)) {
-      setError('El email no tiene un formato válido.')
-      return
-    }
-
+    if (!EMAIL_RE.test(email)) { setError('El email no tiene un formato válido.'); return }
     setLoading(true)
     try {
       await loginUser(email, pass)
-      // T009 — redirigir al destino original o /home
       const from = location.state?.from?.pathname || '/home'
       navigate(from, { replace: true })
     } catch (err) {
-      // T014 + T015 — errores de credenciales y red
       setError(firebaseLoginErrorMsg(err.code))
     } finally {
       setLoading(false)
     }
   }
 
-  // --- Recuperación de contraseña ---
   async function handleReset(e) {
     e.preventDefault()
-    setResetError(null)
-    setResetMsg(null)
-
-    if (!EMAIL_RE.test(resetEmail)) {
-      setResetError('Ingresá un email válido.')
-      return
-    }
-
+    setResetError(null); setResetMsg(null)
+    if (!EMAIL_RE.test(resetEmail)) { setResetError('Ingresá un email válido.'); return }
     setResetLoading(true)
-    try {
-      await resetPassword(resetEmail)
-    } catch {
-      // ignorar el error para no revelar si el email existe
-    } finally {
+    try { await resetPassword(resetEmail) } catch {}
+    finally {
       setResetLoading(false)
-      // T018 — mensaje siempre igual, independiente del resultado
       setResetMsg('Si el email existe, recibirás instrucciones para restablecer tu contraseña.')
     }
   }
@@ -91,102 +71,70 @@ export default function Login() {
   if (authLoading) return null
 
   return (
-    <div style={{ fontFamily: 'sans-serif', padding: '2rem', maxWidth: '400px', margin: '0 auto' }}>
-      <h1>Iniciar sesión</h1>
+    <div className="auth-wrap">
+      <div className="auth-card">
+        {!showReset ? (
+          <>
+            <h1>Bienvenido</h1>
+            <p className="auth-subtitle">Iniciá sesión para continuar</p>
 
-      {!showReset ? (
-        <>
-          <form onSubmit={handleSubmit} noValidate>
-            <div style={{ marginBottom: '1rem' }}>
-              <label htmlFor="email">Email</label><br />
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                style={{ width: '100%', padding: '0.4rem', marginTop: '0.25rem' }}
-                required
-              />
-            </div>
-
-            <div style={{ marginBottom: '1rem' }}>
-              <label htmlFor="password">Contraseña</label><br />
-              <input
-                id="password"
-                type="password"
-                value={pass}
-                onChange={(e) => setPass(e.target.value)}
-                autoComplete="current-password"
-                style={{ width: '100%', padding: '0.4rem', marginTop: '0.25rem' }}
-                required
-              />
-            </div>
-
-            {error && <p style={{ color: 'red', marginBottom: '1rem' }}>{error}</p>}
-
-            {/* T019 — botón deshabilitado durante envío */}
-            <button
-              type="submit"
-              disabled={loading}
-              style={{ padding: '0.5rem 1.5rem', cursor: loading ? 'not-allowed' : 'pointer' }}
-            >
-              {loading ? 'Ingresando…' : 'Iniciar sesión'}
-            </button>
-          </form>
-
-          <p style={{ marginTop: '1rem' }}>
-            <button
-              onClick={() => setShowReset(true)}
-              style={{ background: 'none', border: 'none', color: '#0066cc', cursor: 'pointer', padding: 0 }}
-            >
-              Olvidé mi contraseña
-            </button>
-          </p>
-          <p>
-            ¿No tenés cuenta? <a href="/register">Registrate</a>
-          </p>
-        </>
-      ) : (
-        /* --- Sección de recuperación de contraseña (T017) --- */
-        <div>
-          <h2 style={{ fontSize: '1.1rem' }}>Recuperar contraseña</h2>
-          {!resetMsg ? (
-            <form onSubmit={handleReset} noValidate>
-              <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="reset-email">Email de tu cuenta</label><br />
-                <input
-                  id="reset-email"
-                  type="email"
-                  value={resetEmail}
-                  onChange={(e) => setResetEmail(e.target.value)}
-                  autoComplete="email"
-                  style={{ width: '100%', padding: '0.4rem', marginTop: '0.25rem' }}
-                  required
-                />
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="form-group">
+                <label className="form-label" htmlFor="email">Email</label>
+                <input id="email" type="email" className="form-input" value={email}
+                  onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="tu@email.com" />
               </div>
-              {resetError && <p style={{ color: 'red' }}>{resetError}</p>}
-              <button
-                type="submit"
-                disabled={resetLoading}
-                style={{ padding: '0.5rem 1.5rem', cursor: resetLoading ? 'not-allowed' : 'pointer' }}
-              >
-                {resetLoading ? 'Enviando…' : 'Enviar instrucciones'}
+              <div className="form-group">
+                <label className="form-label" htmlFor="password">Contraseña</label>
+                <input id="password" type="password" className="form-input" value={pass}
+                  onChange={e => setPass(e.target.value)} autoComplete="current-password" placeholder="••••••••" />
+              </div>
+
+              {error && <div className="alert alert-error">{error}</div>}
+
+              <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
+                {loading ? 'Ingresando…' : 'Iniciar sesión'}
               </button>
             </form>
-          ) : (
-            <p style={{ color: 'green' }}>{resetMsg}</p>
-          )}
-          <p style={{ marginTop: '1rem' }}>
-            <button
-              onClick={() => { setShowReset(false); setResetMsg(null) }}
-              style={{ background: 'none', border: 'none', color: '#0066cc', cursor: 'pointer', padding: 0 }}
-            >
-              ← Volver al login
-            </button>
-          </p>
-        </div>
-      )}
+
+            <div className="auth-footer" style={{ marginTop: '.75rem' }}>
+              <button className="link-btn" onClick={() => setShowReset(true)}>
+                Olvidé mi contraseña
+              </button>
+            </div>
+            <div className="auth-footer">
+              ¿No tenés cuenta? <a href="/register">Registrate</a>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1>Recuperar contraseña</h1>
+            <p className="auth-subtitle">Te enviaremos instrucciones a tu email</p>
+
+            {!resetMsg ? (
+              <form onSubmit={handleReset} noValidate>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="reset-email">Email de tu cuenta</label>
+                  <input id="reset-email" type="email" className="form-input" value={resetEmail}
+                    onChange={e => setResetEmail(e.target.value)} autoComplete="email" placeholder="tu@email.com" />
+                </div>
+                {resetError && <div className="alert alert-error">{resetError}</div>}
+                <button type="submit" className="btn btn-primary btn-full" disabled={resetLoading}>
+                  {resetLoading ? 'Enviando…' : 'Enviar instrucciones'}
+                </button>
+              </form>
+            ) : (
+              <div className="alert alert-success">{resetMsg}</div>
+            )}
+
+            <div className="auth-footer">
+              <button className="link-btn" onClick={() => { setShowReset(false); setResetMsg(null) }}>
+                ← Volver al login
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   )
 }
