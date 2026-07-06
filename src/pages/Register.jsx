@@ -16,8 +16,12 @@ function firebaseErrorMsg(code) {
   if (code === 'auth/email-already-in-use')
     return 'El email ingresado no está disponible. Intentá con otro o iniciá sesión.'
   if (code === 'auth/operation-not-allowed')
-    return 'El registro con email no está habilitado. Activalo en Firebase Console → Authentication.'
-  return 'No se pudo completar el registro. Verificá tu conexión e intentá de nuevo.'
+    return 'El registro con email/contraseña no está habilitado. Activalo en Firebase Console → Authentication → Sign-in method → Email/Password.'
+  if (code === 'auth/network-request-failed')
+    return 'Error de red. Verificá tu conexión e intentá de nuevo.'
+  if (code === 'auth/weak-password')
+    return 'La contraseña es muy débil. Usá al menos 6 caracteres.'
+  return `No se pudo completar el registro. (código: ${code ?? 'desconocido'})`
 }
 
 export default function Register() {
