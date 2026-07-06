@@ -1,5 +1,5 @@
 import {
-  doc, getDoc, collection, query,
+  collection, collectionGroup, query,
   orderBy, limit, getDocs, getCountFromServer,
 } from 'firebase/firestore'
 import { db } from '../firebase'
@@ -26,10 +26,18 @@ export async function getUserSummary(uid) {
 
 /**
  * Estadísticas globales para el admin.
- * Lee el documento pre-calculado stats/global.
+ * Calcula en tiempo real:
+ *   - totalUsuarios: count de la colección usuarios
+ *   - totalRutinas:  count del collection group rutinas
  */
 export async function getGlobalStats() {
-  const snap = await getDoc(doc(db, 'stats', 'global'))
-  if (!snap.exists()) return { totalUsuarios: 0, totalRutinas: 0 }
-  return snap.data()
+  const [usuariosSnap, rutinasSnap] = await Promise.all([
+    getCountFromServer(collection(db, 'usuarios')),
+    getCountFromServer(collectionGroup(db, 'rutinas')),
+  ])
+
+  return {
+    totalUsuarios: usuariosSnap.data().count,
+    totalRutinas:  rutinasSnap.data().count,
+  }
 }
