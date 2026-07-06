@@ -1,16 +1,23 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { getAuth, onAuthStateChanged } from 'firebase/auth'
-import { app } from '../firebase'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from '../firebase'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [user, setUser]       = useState(null)
+  const [user,    setUser]    = useState(null)
+  const [role,    setRole]    = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const auth        = getAuth(app)
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        // Leer Custom Claim "role" del token
+        const tokenResult = await currentUser.getIdTokenResult()
+        setRole(tokenResult.claims.role ?? 'usuario')
+      } else {
+        setRole(null)
+      }
       setUser(currentUser)
       setLoading(false)
     })
@@ -18,7 +25,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, loading }}>
+    <AuthContext.Provider value={{ user, role, loading }}>
       {children}
     </AuthContext.Provider>
   )

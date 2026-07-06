@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
+import { getAuth, browserLocalPersistence, setPersistence } from 'firebase/auth'
 
 const firebaseConfig = {
   apiKey:            import.meta.env.VITE_FIREBASE_API_KEY,
@@ -10,7 +11,11 @@ const firebaseConfig = {
   appId:             import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-const app = initializeApp(firebaseConfig)
-const db  = getFirestore(app)
+const app  = initializeApp(firebaseConfig)
+const db   = getFirestore(app)
+const auth = getAuth(app)
 
-export { app, db }
+// Persistencia LOCAL: la sesión sobrevive al cierre del navegador
+setPersistence(auth, browserLocalPersistence)
+
+export { app, db, auth }

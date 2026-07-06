@@ -1,12 +1,14 @@
-import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth'
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore'
-import { app, db } from '../firebase'
-
-const auth = getAuth(app)
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  sendPasswordResetEmail,
+} from 'firebase/auth'
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
+import { auth, db } from '../firebase'
 
 /**
  * Crea la cuenta en Firebase Auth.
- * @returns {import('firebase/auth').UserCredential}
  */
 export async function registerUser(email, password) {
   return createUserWithEmailAndPassword(auth, email, password)
@@ -39,4 +41,50 @@ export async function createUserDocument(user) {
     'Intentá iniciar sesión para completar el registro. ' +
     `(${lastError?.message})`
   )
+}
+
+/**
+ * Verifica que el documento usuarios/{uid} existe; lo crea si falta.
+ */
+export async function ensureUserDocument(user) {
+  const ref  = doc(db, 'usuarios', user.uid)
+  const snap = await getDoc(ref)
+  if (!snap.exists()) {
+    try {
+      await setDoc(ref, {
+        email:     user.email,
+        rol:       'usuario',
+        fechaAlta: serverTimestamp(),
+      })
+    } catch (err) {
+      throw new Error(
+        'No se pudo crear el perfil de usuario. ' +
+        'Verificá tu conexión e intentá de nuevo. ' +
+        `(${err?.message})`
+      )
+    }
+  }
+}
+
+/**
+ * Inicia sesión y verifica la existencia del documento Firestore.
+ */
+export async function loginUser(email, password) {
+  const credential = await signInWithEmailAndPassword(auth, email, password)
+  await ensureUserDocument(credential.user)
+  return credential
+}
+
+/**
+ * Cierra la sesión activa.
+ */
+export async function logoutUser() {
+  return signOut(auth)
+}
+
+/**
+ * Envía email de recuperación de contraseña.
+ */
+export async function resetPassword(email) {
+  return sendPasswordResetEmail(auth, email)
 }
