@@ -19,7 +19,7 @@ de ejercicios es ejecutada por una Cloud Function disparada al borrarse el docum
 **Project Type**: Web application (SPA) + Cloud Function (Node.js)
 **Performance Goals**: Listado carga < 3 s; escritura < 2 s
 **Constraints**: Orden por `fechaCreacion` desc; `fechaModificacion` actualizada por cualquier cambio; eliminación cascada vía Cloud Function (no cliente); admin no puede editar nombre/descripción ajenos
-**Scale/Scope**: N rutinas por usuario (sin límite); selector de usuario para admin (todos los usuarios)
+**Scale/Scope**: N rutinas por usuario (sin límite); selector de usuario para admin. Ejercicios se muestran inline en la tarjeta de rutina como sub-módulos colapsables. El campo `descripcion` eliminado de la UI (mantenido en el modelo de datos).
 
 ## Constitution Check
 

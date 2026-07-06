@@ -20,7 +20,7 @@ El admin solo puede leer ejercicios ajenos.
 **Project Type**: Web application (SPA)
 **Performance Goals**: Listado de ejercicios carga < 2 s; escritura < 2 s
 **Constraints**: `peso` es float ≥ 0 (acepta 12.5); `repeticiones` es int > 0; `orden` es int positivo opcional; actualización de `fechaModificacion` en la rutina padre en cada write de ejercicio; admin solo lectura en ejercicios ajenos
-**Scale/Scope**: N ejercicios por rutina (sin límite); sin drag & drop en Fase 1
+**Scale/Scope**: N ejercicios por rutina (sin límite); sin drag & drop en Fase 1; ejercicios mostrados como sub-módulos colapsables inline dentro de RutinaCard (no navegar a detalle para ver)
 
 ## Constitution Check
 

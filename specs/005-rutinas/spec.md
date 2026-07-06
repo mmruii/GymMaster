@@ -23,8 +23,9 @@ persistencia son la fuente de verdad del control de acceso.
 
 - Q: ¿Agregar, editar o eliminar un ejercicio actualiza `fechaModificacion` de la rutina? → A: Sí. Cualquier cambio en la rutina o en sus ejercicios (alta/edición/eliminación) actualiza `fechaModificacion` automáticamente.
 - Q: ¿El admin puede editar y eliminar rutinas ajenas, o solo leerlas? → A: El admin puede leer y eliminar rutinas completas de cualquier usuario, pero no editarlas. La edición de nombre/descripción es exclusiva del propietario.
-- Q: ¿Cómo se eliminan los ejercicios al borrar una rutina (Firestore no elimina subcolecciones automáticamente)? → A: Mediante una Cloud Function que se dispara al eliminarse la rutina y borra en cascada todos los documentos de la subcolección `ejercicios`. Aplica tanto para el propietario como para el admin.
+- Q: ¿Cómo se eliminan los ejercicios al borrar una rutina (Firestore no elimina subcolecciones automáticamente)? → A: Mediante cascade delete en el cliente (sin Cloud Functions — plan Spark).
 - Q: ¿Por qué campo se ordena el listado de rutinas ("más reciente a más antigua")? → A: Por `fechaCreacion` descendente. No por `fechaModificacion`.
+- Q: ¿Cómo se visualizan los ejercicios de una rutina? → A: La tarjeta de rutina en `/rutinas` es desplegable. Al expandirla muestra los ejercicios como sub-módulos colapsables. El campo `descripcion` de la rutina queda eliminado de la UI (no del modelo de datos). Cada sub-módulo de ejercicio muestra nombre, peso y repeticiones como campos separados y también es colapsable.
 
 ---
 

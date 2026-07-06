@@ -24,6 +24,7 @@ en las reglas del servicio de persistencia.
 - Q: ¿Qué puede hacer el admin con ejercicios de rutinas ajenas? → A: Solo leer (visualizar). El admin no puede agregar, editar ni eliminar ejercicios individuales de rutinas ajenas. La eliminación de ejercicios ajenos solo ocurre como efecto de eliminar la rutina completa desde spec 005.
 - Q: ¿Cómo se asigna el campo `orden` y qué pasa con duplicados? → A: El usuario lo ingresa manualmente como número opcional. Si hay duplicados, se desempata por fecha de creación. Sin drag & drop en Fase 1.
 - Q: ¿El campo `peso` acepta valores decimales? → A: Sí. El peso se almacena como número decimal (float, ≥ 0). Valores como 12.5 kg son válidos.
+- Q: ¿Dónde se visualizan los ejercicios? → A: Directamente en la tarjeta de rutina en `/rutinas` como sub-módulos colapsables, sin necesidad de navegar a `/rutinas/:id`. Cada ejercicio muestra nombre, peso y repeticiones como campos separados. La página de detalle `/rutinas/:id` sigue existiendo para edición.
 
 ---
 
