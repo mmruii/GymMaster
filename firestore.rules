@@ -17,11 +17,16 @@ service cloud.firestore {
                     && request.resource.data.rol == "usuario"
                     && request.resource.data.keys().hasOnly(["email","rol","fechaAlta"]);
 
-      // El usuario puede leer su propio documento
-      allow read: if request.auth != null && request.auth.uid == userId;
+      // El usuario puede leer su propio documento; admin puede listar todos
+      allow read:   if request.auth != null && request.auth.uid == userId;
+      allow list:   if request.auth != null && request.auth.token.role == "admin";
 
-      // Update y delete: bloqueados hasta specs posteriores
-      allow update, delete: if false;
+      // Nadie puede cambiar el campo rol desde el cliente (solo Cloud Function)
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && !("rol" in request.resource.data.diff(resource.data).affectedKeys());
+
+      allow delete: if false;
 
       // Rutinas de cada usuario
       match /rutinas/{rutinaId} {
@@ -65,6 +70,12 @@ service cloud.firestore {
                         && request.auth.uid == userId;
         }
       }
+    }
+
+    // Estadísticas globales — solo lectura para admin; escritura solo por Cloud Functions
+    match /stats/{document} {
+      allow read:  if request.auth != null && request.auth.token.role == "admin";
+      allow write: if false;
     }
 
     // Denegar todo lo demás por defecto

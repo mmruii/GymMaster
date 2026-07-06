@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth }       from '../hooks/useAuth.jsx'
+import { useLocation }   from 'react-router-dom'
 import Navbar            from '../components/Navbar.jsx'
 import RutinaForm        from '../components/RutinaForm.jsx'
 import RutinaCard        from '../components/RutinaCard.jsx'
@@ -8,11 +9,14 @@ import { getUsers }      from '../services/admin'
 
 export default function Rutinas() {
   const { user, role } = useAuth()
+  const location       = useLocation()
   const isAdmin = role === 'admin'
 
   // Para admin: lista de usuarios y uid seleccionado
+  // T020 — pre-seleccionar si viene desde AdminPanel
+  const preSelected = location.state?.selectedUserId ?? null
   const [users,       setUsers]       = useState([])
-  const [selectedUid, setSelectedUid] = useState(null)
+  const [selectedUid, setSelectedUid] = useState(isAdmin ? preSelected : null)
 
   // Listado de rutinas
   const [rutinas,     setRutinas]     = useState([])
