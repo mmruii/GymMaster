@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - 001-gimnasio-web   # quitar cuando se mergee a main
 
 jobs:
   build-and-deploy:
