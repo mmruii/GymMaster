@@ -22,6 +22,39 @@ service cloud.firestore {
 
       // Update y delete: bloqueados hasta specs posteriores
       allow update, delete: if false;
+
+      // Rutinas de cada usuario
+      match /rutinas/{rutinaId} {
+
+        allow create: if request.auth != null
+                      && request.auth.uid == userId
+                      && request.resource.data.nombre.trim() != ""
+                      && request.resource.data.uid == request.auth.uid;
+
+        allow read: if request.auth != null
+                    && (request.auth.uid == userId
+                        || request.auth.token.role == "admin");
+
+        allow update: if request.auth != null
+                      && request.auth.uid == userId
+                      && (request.resource.data.nombre == null
+                          || request.resource.data.nombre.trim() != "");
+
+        allow delete: if request.auth != null
+                      && (request.auth.uid == userId
+                          || request.auth.token.role == "admin");
+
+        // Ejercicios dentro de cada rutina (spec 006 los completa)
+        match /ejercicios/{ejercicioId} {
+          allow read: if request.auth != null
+                      && (request.auth.uid == userId
+                          || request.auth.token.role == "admin");
+          allow create, update: if request.auth != null && request.auth.uid == userId;
+          allow delete: if request.auth != null
+                        && (request.auth.uid == userId
+                            || request.auth.token.role == "admin");
+        }
+      }
     }
 
     // Denegar todo lo demás por defecto
