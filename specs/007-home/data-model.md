@@ -6,19 +6,20 @@
 
 ## Entidades
 
-### `stats/global` — Contadores globales de la plataforma
+## Estadísticas globales para admin
 
-| Campo          | Tipo   | Requerido | Descripción                                         |
-|----------------|--------|-----------|-----------------------------------------------------|
-| totalUsuarios  | number | sí        | Total de documentos en la colección `usuarios`. Mantenido por Cloud Function. |
-| totalRutinas   | number | sí        | Total de rutinas en toda la plataforma. Mantenido por Cloud Function. |
+> **Nota 2026-07-06**: El diseño original usaba un documento `stats/global` mantenido por
+> Cloud Functions. Se descartó porque el plan Spark no permite Cloud Functions. Las
+> estadísticas se calculan ahora en tiempo real en el cliente.
 
-**Path**: `stats/global` (documento único, ID fijo `"global"`).
-**Creado**: Manualmente o por seed script antes de que se creen los primeros usuarios.
-**Actualizado por**: Cloud Functions con `FieldValue.increment(±1)`:
-- `onDocumentCreated("usuarios/{uid}")` → `totalUsuarios += 1`
-- `onDocumentCreated("usuarios/{uid}/rutinas/{rutinaId}")` → `totalRutinas += 1`
-- `onDocumentDeleted("usuarios/{uid}/rutinas/{rutinaId}")` → `totalRutinas -= 1`
+| Dato           | Query                                                                          |
+|----------------|--------------------------------------------------------------------------------|
+| totalUsuarios  | `getCountFromServer(collection(db, 'usuarios'))`                               |
+| totalRutinas   | `getCountFromServer(collectionGroup(db, 'rutinas'))`                           |
+
+**Permisos requeridos en `firestore.rules`**:
+- `usuarios` — `allow list: if isAdmin()` (ya presente en spec 003)
+- `/{path=**}/rutinas/{rutinaId}` — `allow list: if isAdmin()` (collection group, añadido en fix 2026-07-06)
 
 ---
 
@@ -37,22 +38,14 @@ No hay entidad nueva. El resumen se calcula en el cliente a partir de la colecci
 ## Reglas Firestore (acumulativas — añade a specs 003–006)
 
 ```
-// Estadísticas globales: solo lectura para admin
+// Collection group para contar rutinas globalmente (solo admin)
+match /{path=**}/rutinas/{rutinaId} {
+  allow list: if isAdmin();
+}
+
+// Estadísticas globales: stats/global ya no se usa; regla mantenida por compatibilidad
 match /stats/{document} {
-  allow read: if request.auth != null
-              && request.auth.token.role == "admin";
-  allow write: if false;  // solo Cloud Functions (Admin SDK bypasea rules)
+  allow read:  if isAdmin();
+  allow write: if false;
 }
 ```
-
----
-
-## Cloud Functions adicionales (spec 007)
-
-| Trigger | Acción |
-|---------|--------|
-| `onDocumentCreated("usuarios/{uid}")` | `stats/global.totalUsuarios += 1` |
-| `onDocumentCreated("usuarios/{uid}/rutinas/{rutinaId}")` | `stats/global.totalRutinas += 1` |
-| `onDocumentDeleted("usuarios/{uid}/rutinas/{rutinaId}")` | `stats/global.totalRutinas -= 1` |
-
-**Nota**: Estos triggers son complementarios al trigger de eliminación en cascada de spec 005.

@@ -24,7 +24,7 @@ administración. Los admins no tienen rutinas propias.
 
 - Q: ¿Qué datos del resumen ve el admin en Home? → A: Estadísticas globales: total de usuarios registrados y total de rutinas en la plataforma. El admin nunca tiene rutinas propias; no se muestra resumen personal de rutinas para el rol admin.
 - Q: ¿Cuándo se refleja un cambio de rol en el contenido de Home? → A: Solo tras cerrar sesión e iniciar nuevamente, o cuando el token se refresca automáticamente (~1 hora). No se fuerza el refresco inmediato al recargar la página.
-- Q: ¿Las estadísticas globales del admin se calculan en tiempo real o con contadores pre-calculados? → A: Contadores pre-calculados en un documento dedicado (ej. `stats/global`) actualizado por Cloud Function al producirse altas/bajas de usuarios o rutinas. No se consulta la colección completa en tiempo real.
+- Q: ¿Las estadísticas globales del admin se calculan en tiempo real o con contadores pre-calculados? → A: ~~Contadores pre-calculados en `stats/global` vía Cloud Function.~~ **Actualizado 2026-07-06**: Se usa `getCountFromServer` en tiempo real sobre `collection('usuarios')` y `collectionGroup('rutinas')`. Cloud Functions no están disponibles (plan Spark). El documento `stats/global` no se usa.
 
 ---
 
