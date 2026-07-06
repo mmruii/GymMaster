@@ -10,14 +10,14 @@ lectura real a Firestore y hosting público accesible. Sin lógica de negocio.
 
 ## Technical Context
 
-**Language/Version**: JavaScript / React 18 (Create React App o Vite)
-**Primary Dependencies**: firebase (SDK v10+), react, react-dom
-**Storage**: Firestore — un documento de prueba `test/connection` (lectura pública o autenticada, sin reglas de negocio)
-**Testing**: Manual — abrir la URL pública y verificar "Conexión OK" en pantalla
+**Language/Version**: JavaScript / React 18 — Vite 6+. Node.js 20 LTS requerido. Firebase CLI latest (`npm i -g firebase-tools`).
+**Primary Dependencies**: firebase SDK v10+, react ^18, react-dom ^18, @vitejs/plugin-react
+**Storage**: Firestore — documento de prueba `test/connection` con `{ status: "ok" }`
+**Testing**: Manual — abrir URL pública; verificar "Conexión OK" en pantalla
 **Target Platform**: Web — Firebase Hosting (CDN global)
 **Project Type**: Web application (SPA)
 **Performance Goals**: Build < 2 min; URL accesible < 5 s
-**Constraints**: Cero credenciales en código; `.env` en `.gitignore`; sin GitHub Actions en esta fase
+**Constraints**: Cero credenciales en código; `.env` en `.gitignore`; sin GitHub Actions; timeout de Firestore = 5 s; build target `es2020`; navegadores modernos últimos 2 años
 **Scale/Scope**: 1 página estática de validación
 
 ## Constitution Check

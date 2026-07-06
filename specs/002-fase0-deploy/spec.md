@@ -22,6 +22,9 @@ servicio de backend, permisos del proyecto y hosting público.
 
 - Q: ¿Qué significa "conexión exitosa" al servicio de backend en FR-005? → A: Se realiza una lectura real a Firestore (documento de prueba) y se muestra "OK" si responde; si falla, se muestra el error.
 - Q: ¿El workflow de GitHub Actions es parte de Fase 0? → A: No. Fase 0 se valida con deploy manual. GitHub Actions pertenece a la etapa avanzada, posterior a Fase 1.
+- Q: ¿Cuáles son las versiones mínimas del entorno de desarrollo requeridas? → A: Node.js 20 LTS + Firebase CLI más reciente (`npm install -g firebase-tools`).
+- Q: ¿Qué ocurre si Firestore no responde (timeout)? → A: La app aplica un timeout de 5 segundos; si Firestore no responde en ese tiempo, muestra "No se pudo conectar con Firestore (timeout de 5 segundos)".
+- Q: ¿Cuáles son los navegadores mínimos soportados? → A: Navegadores modernos de los últimos 2 años (Chrome, Firefox, Edge, Safari — sin IE). Build target: `es2020`.
 
 ---
 
