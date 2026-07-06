@@ -23,6 +23,7 @@ en las reglas del servicio de persistencia.
 
 - Q: ¿Qué puede hacer el admin con ejercicios de rutinas ajenas? → A: Solo leer (visualizar). El admin no puede agregar, editar ni eliminar ejercicios individuales de rutinas ajenas. La eliminación de ejercicios ajenos solo ocurre como efecto de eliminar la rutina completa desde spec 005.
 - Q: ¿Cómo se asigna el campo `orden` y qué pasa con duplicados? → A: El usuario lo ingresa manualmente como número opcional. Si hay duplicados, se desempata por fecha de creación. Sin drag & drop en Fase 1.
+- Q: ¿El campo `peso` acepta valores decimales? → A: Sí. El peso se almacena como número decimal (float, ≥ 0). Valores como 12.5 kg son válidos.
 
 ---
 
@@ -142,7 +143,8 @@ y verificar que la rutina permanece con el resto de los ejercicios intactos.
 
 - **FR-001**: Los usuarios DEBEN poder agregar ejercicios a sus propias rutinas.
 - **FR-002**: Cada ejercicio DEBE tener: nombre (obligatorio, no vacío),
-  peso en kg (obligatorio, número ≥ 0), repeticiones (obligatorio, entero > 0).
+  peso en kg (obligatorio, número decimal ≥ 0; acepta valores como 12.5),
+  repeticiones (obligatorio, entero > 0).
 - **FR-003**: Cada ejercicio PUEDE tener: series (entero positivo, opcional)
   y orden (número entero positivo, opcional, ingresado manualmente por el
   usuario). Si dos ejercicios tienen el mismo valor de orden, se desempatan
@@ -164,9 +166,10 @@ y verificar que la rutina permanece con el resto de los ejercicios intactos.
 
 ### Entidades clave
 
-- **Ejercicio**: nombre (obligatorio, no vacío), peso (número ≥ 0, obligatorio),
-  repeticiones (entero > 0, obligatorio), series (entero positivo, opcional),
-  orden (número, opcional). Relación: pertenece a una Rutina.
+- **Ejercicio**: nombre (obligatorio, no vacío), peso (número decimal ≥ 0,
+  obligatorio; acepta decimales como 12.5), repeticiones (entero > 0,
+  obligatorio), series (entero positivo, opcional), orden (número, opcional).
+  Relación: pertenece a una Rutina.
 
 ---
 

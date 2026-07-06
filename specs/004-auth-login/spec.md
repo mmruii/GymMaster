@@ -23,6 +23,7 @@ usuarios ya autenticados fuera de Login/Register.
 
 - Q: ¿Qué hace el flujo de login si la cuenta de Auth existe pero el documento `usuarios/{uid}` de Firestore falta? → A: En cada login exitoso la app verifica si el documento existe; si no existe, lo crea con los datos del token antes de redirigir a Home.
 - Q: Tras el login exitoso, ¿el usuario va siempre a Home o al destino original que intentaba acceder? → A: Va a la ruta que intentaba acceder originalmente; si no había destino previo (ej. abrió Login directamente), va a Home.
+- Q: ¿La sesión persiste cuando el usuario cierra el navegador o el dispositivo? → A: Sí. La sesión persiste aunque se cierre el navegador o el dispositivo (persistencia LOCAL de Firebase Authentication). La sesión solo termina por cierre de sesión explícito (logout) o inactividad gestionada por el proveedor.
 
 ---
 
@@ -189,6 +190,10 @@ para usuarios no autenticados, independientemente de cómo intenten acceder.
   datos disponibles en el token (email, rol "usuario", fechaAlta) antes de
   redirigir a Home. Si la creación falla, DEBE mostrar un mensaje de error
   descriptivo y mantener al usuario en Login.
+- **FR-011**: La sesión del usuario DEBE persistir localmente aunque se cierre
+  el navegador o el dispositivo (modo de persistencia LOCAL del SDK de
+  autenticación). La sesión solo termina por cierre explícito (logout) o por
+  inactividad gestionada por el proveedor de autenticación.
 
 ---
 
@@ -207,8 +212,10 @@ para usuarios no autenticados, independientemente de cómo intenten acceder.
 
 - La recuperación de contraseña es la funcionalidad nativa del proveedor de
   autenticación; no se implementa lógica de envío de email propia.
-- No se implementa "recordarme" ni sesiones persistentes más allá del
-  comportamiento nativo del proveedor.
+- La sesión persiste localmente aunque se cierre el navegador o el dispositivo
+  (persistencia LOCAL de Firebase SDK). El usuario solo necesita loguearse en la
+  primera visita; la sesión se mantiene hasta un logout explícito o inactividad
+  gestionada por el proveedor. No se implementa lógica de "recordarme" adicional.
 - El botón de cerrar sesión es visible en la barra de navegación de todas las
   pantallas autenticadas.
 

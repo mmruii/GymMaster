@@ -25,6 +25,7 @@ fuente de verdad, no el frontend.
 
 - Q: ¿El panel admin tiene su propia vista de rutinas o redirige a la sección Rutinas? → A: El panel muestra un botón "Ver rutinas" por usuario que redirige a la sección Rutinas con ese usuario pre-seleccionado en el selector. No hay vista de rutinas embebida en el panel.
 - Q: ¿Cómo se actualiza el Custom Claim al cambiar el rol? → A: Cloud Function callable: el cliente admin la invoca explícitamente; la función verifica el Custom Claim del caller y actualiza el Custom Claim del usuario target vía Firebase Admin SDK. Sin trigger automático.
+- Q: ¿La Cloud Function de cambio de rol actualiza solo el Custom Claim o también el campo `rol` del documento Firestore? → A: Ambos. La función actualiza el Custom Claim del token vía Firebase Admin SDK Y el campo `rol` del documento `usuarios/{uid}` en Firestore, para mantener consistencia entre la fuente de verdad de seguridad (token) y el dato visible en el listado del panel.
 
 ---
 
@@ -142,9 +143,11 @@ pre-seleccionado en el selector.
 - **FR-004**: Un admin DEBE poder cambiar el rol de cualquier otro usuario
   ("usuario" ↔ "admin").
 - **FR-005**: Un admin NO DEBE poder cambiar su propio rol.
-- **FR-006**: El cambio de rol DEBE persistirse de forma que el usuario afectado
-  lo refleje en su próximo inicio de sesión (nuevo token con Custom Claim
-  actualizado).
+- **FR-006**: El cambio de rol DEBE persistirse actualizando **ambos**: el
+  Custom Claim del token del usuario afectado (vía Firebase Admin SDK en la
+  Cloud Function callable) Y el campo `rol` del documento `usuarios/{uid}`
+  en Firestore, para mantener consistencia entre la fuente de verdad de
+  seguridad y los datos del listado del panel.
 - **FR-007**: Solo un admin existente DEBE poder modificar el campo rol de un
   usuario; las reglas del servicio de persistencia validan esta restricción.
 - **FR-008**: El panel DEBE mostrar un botón o enlace "Ver rutinas" por cada
@@ -170,7 +173,8 @@ pre-seleccionado en el selector.
 
 - El cambio de rol se aplica vía una **Cloud Function callable**: el cliente
   admin la invoca explícitamente; la función verifica el Custom Claim del
-  caller y actualiza el Custom Claim del usuario target vía Firebase Admin SDK.
+  caller y actualiza **ambos**: el Custom Claim del usuario target vía Firebase
+  Admin SDK Y el campo `rol` del documento `usuarios/{uid}` en Firestore.
   Sin trigger automático al cambiar el campo `rol` en Firestore.
 - No existe una pantalla de "eliminar usuario" en esta versión.
 - El listado de usuarios se obtiene del servicio de persistencia

@@ -24,6 +24,7 @@ administración. Los admins no tienen rutinas propias.
 
 - Q: ¿Qué datos del resumen ve el admin en Home? → A: Estadísticas globales: total de usuarios registrados y total de rutinas en la plataforma. El admin nunca tiene rutinas propias; no se muestra resumen personal de rutinas para el rol admin.
 - Q: ¿Cuándo se refleja un cambio de rol en el contenido de Home? → A: Solo tras cerrar sesión e iniciar nuevamente, o cuando el token se refresca automáticamente (~1 hora). No se fuerza el refresco inmediato al recargar la página.
+- Q: ¿Las estadísticas globales del admin se calculan en tiempo real o con contadores pre-calculados? → A: Contadores pre-calculados en un documento dedicado (ej. `stats/global`) actualizado por Cloud Function al producirse altas/bajas de usuarios o rutinas. No se consulta la colección completa en tiempo real.
 
 ---
 
@@ -131,6 +132,8 @@ personal de rutinas.
   mostrar un mensaje de estado vacío con invitación a crear la primera.
 - **FR-006**: Para usuarios con rol "admin", Home DEBE mostrar estadísticas
   globales: total de usuarios registrados y total de rutinas en la plataforma.
+  Estos valores se leen del documento `stats/global` en Firestore (contadores
+  pre-calculados); no se consultan las colecciones completas en tiempo real.
 - **FR-007**: Si el usuario tiene rol "admin", Home DEBE mostrar un acceso
   al panel de administración.
 - **FR-008**: El acceso al panel admin y las estadísticas globales NO DEBEN
@@ -158,8 +161,10 @@ personal de rutinas.
 - Home es la pantalla a la que se redirige después del login y del registro.
 - Los datos de resumen del usuario regular (cantidad de rutinas, última
   modificación) se obtienen del servicio de persistencia del usuario autenticado.
-- Las estadísticas globales del admin (total usuarios, total rutinas) se obtienen
-  del servicio de persistencia sin restricción de uid.
+- Las estadísticas globales del admin (total usuarios, total rutinas) se leen
+  del documento `stats/global` en Firestore, donde una Cloud Function mantiene
+  los contadores actualizados al alta/baja de usuarios y rutinas. No se hacen
+  consultas de conteo en tiempo real sobre las colecciones completas.
 - La pantalla no muestra rutinas completas ni ejercicios; solo el resumen
   numérico y navegación.
 - El rol "admin" no tiene rutinas propias; su cuenta existe exclusivamente para

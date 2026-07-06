@@ -23,6 +23,8 @@ persistencia son la fuente de verdad del control de acceso.
 
 - Q: ¿Agregar, editar o eliminar un ejercicio actualiza `fechaModificacion` de la rutina? → A: Sí. Cualquier cambio en la rutina o en sus ejercicios (alta/edición/eliminación) actualiza `fechaModificacion` automáticamente.
 - Q: ¿El admin puede editar y eliminar rutinas ajenas, o solo leerlas? → A: El admin puede leer y eliminar rutinas completas de cualquier usuario, pero no editarlas. La edición de nombre/descripción es exclusiva del propietario.
+- Q: ¿Cómo se eliminan los ejercicios al borrar una rutina (Firestore no elimina subcolecciones automáticamente)? → A: Mediante una Cloud Function que se dispara al eliminarse la rutina y borra en cascada todos los documentos de la subcolección `ejercicios`. Aplica tanto para el propietario como para el admin.
+- Q: ¿Por qué campo se ordena el listado de rutinas ("más reciente a más antigua")? → A: Por `fechaCreacion` descendente. No por `fechaModificacion`.
 
 ---
 
@@ -66,8 +68,8 @@ rutinas creadas, verificar que cada usuario solo ve las propias.
 
 1. **Dado** que tengo rutinas creadas,
    **cuando** accedo a la sección Rutinas,
-   **entonces** veo únicamente mis propias rutinas ordenadas de más reciente
-   a más antigua.
+   **entonces** veo únicamente mis propias rutinas ordenadas por `fechaCreacion`
+   descendente (la más recientemente creada primero).
 
 2. **Dado** que soy un usuario con rol "usuario",
    **cuando** accedo al listado,
@@ -195,7 +197,9 @@ específico y verificar que se ven sus rutinas sin modificar nada.
 - **FR-006**: Los usuarios DEBEN poder eliminar sus propias rutinas, previo
   diálogo de confirmación.
 - **FR-007**: La eliminación de una rutina DEBE eliminar también todos sus
-  ejercicios asociados.
+  ejercicios asociados. Esta eliminación en cascada es ejecutada por una
+  Cloud Function disparada al borrarse el documento de la rutina; aplica
+  tanto para el propietario como para el admin.
 - **FR-008**: Un usuario con rol "usuario" NO DEBE poder leer, modificar ni
   eliminar rutinas de otros usuarios; las reglas del servicio de persistencia
   son la fuente de verdad.
@@ -227,7 +231,9 @@ específico y verificar que se ven sus rutinas sin modificar nada.
 
 - No hay límite en la cantidad de rutinas por usuario para esta versión.
 - La descripción de la rutina es de texto libre sin formato especial.
-- El listado se ordena por fecha de creación descendente por defecto.
+- El listado se ordena por `fechaCreacion` descendente (la rutina más
+  recientemente creada aparece primera). No se usa `fechaModificacion` para el
+  orden del listado principal.
 - La eliminación de rutinas es permanente (sin papelera o recuperación).
 
 ---

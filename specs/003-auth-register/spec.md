@@ -22,6 +22,7 @@ inmutable en el momento del alta, sin posibilidad de que el cliente lo modifique
 
 - Q: ¿Quién crea el documento `usuarios/{uid}` en Firestore al registrarse? → A: El cliente lo escribe directamente en Firestore justo después de crear la cuenta de Auth, en la misma secuencia de registro (sin Cloud Function intermedia).
 - Q: ¿Qué ocurre si la cuenta de Auth se crea pero la escritura del documento Firestore falla? → A: El sistema reintenta la escritura automáticamente (1-2 intentos); si sigue fallando, muestra un error descriptivo y pide al usuario que reintente el login para completar el alta.
+- Q: ¿Cuál es el mínimo de caracteres requerido para la contraseña? → A: 6 caracteres (mínimo estándar de Firebase Authentication).
 
 ---
 
@@ -45,8 +46,8 @@ logueado y redirigido a Home.
    **cuando** accedo a la pantalla de registro,
    **entonces** puedo verla sin ninguna restricción.
 
-2. **Dado** que completo el formulario con email válido, contraseña que cumple
-   el mínimo de caracteres y confirmación coincidente,
+2. **Dado** que completo el formulario con email válido, contraseña con al menos
+   6 caracteres y confirmación coincidente,
    **cuando** envío el formulario,
    **entonces** el sistema: (1) crea la cuenta en el servicio de autenticación,
    (2) escribe el documento `usuarios/{uid}` en Firestore con email, rol "usuario"
@@ -81,7 +82,7 @@ el alta.
    **entonces** veo un mensaje de error de formato antes de enviar el formulario.
 
 2. **Dado** que intento registrarme,
-   **cuando** ingreso una contraseña con menos caracteres del mínimo requerido,
+   **cuando** ingreso una contraseña con menos de 6 caracteres,
    **entonces** veo el error de longitud antes de enviar.
 
 3. **Dado** que intento registrarme,
