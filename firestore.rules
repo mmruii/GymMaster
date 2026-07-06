@@ -8,6 +8,22 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Usuarios
+    match /usuarios/{userId} {
+      // El usuario solo puede crear su propio documento
+      // rol forzado a "usuario"; solo campos permitidos
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.rol == "usuario"
+                    && request.resource.data.keys().hasOnly(["email","rol","fechaAlta"]);
+
+      // El usuario puede leer su propio documento
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      // Update y delete: bloqueados hasta specs posteriores
+      allow update, delete: if false;
+    }
+
     // Denegar todo lo demás por defecto
     match /{document=**} {
       allow read, write: if false;
