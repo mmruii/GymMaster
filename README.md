@@ -1,76 +1,49 @@
 # GymMaster
 
-Aplicación web para gestión de un gimnasio. Permite a los usuarios registrarse,
-iniciar sesión y gestionar sus propias rutinas de entrenamiento, con control de
-permisos por rol.
+Aplicación web de gestión de gimnasio — React 18 + Vite + Firebase.
 
-## Stack
+## Requisitos
 
-| Capa | Tecnología |
-|---|---|
-| Frontend | React |
-| Autenticación | Firebase Authentication (email/password + Custom Claims) |
-| Base de datos | Firestore |
-| Despliegue | Firebase Hosting |
-| CI/CD | GitHub Actions (etapa avanzada) |
+- Node.js 20 LTS
+- Firebase CLI: `npm install -g firebase-tools`
 
-## Fases
-
-- **Fase 0** — Deploy mínimo de validación ("hola mundo" + conexión Firebase)
-- **Fase 1** — Producto funcional: Login, Register, Home, ABM de Rutinas
-- **Fase avanzada** — CI/CD con GitHub Actions
-
-## Instalación local
+## Setup local
 
 ```bash
-# 1. Clonar el repositorio
-git clone https://github.com/mmruii/GymMaster.git
-cd GymMaster
-
-# 2. Instalar dependencias
+# 1. Instalar dependencias
 npm install
 
-# 3. Configurar variables de entorno
+# 2. Configurar variables de entorno
 cp .env.example .env
-# Editar .env con los valores reales del proyecto Firebase
+# Editar .env con las credenciales reales del proyecto Firebase
 
-# 4. Iniciar emuladores de Firebase (Auth + Firestore)
-npx firebase emulators:start
-
-# 5. Iniciar la app en modo desarrollo
+# 3. Levantar servidor de desarrollo
 npm run dev
 ```
 
-## Configuración de Firebase
+## Variables de entorno
 
-1. Crear un proyecto en [Firebase Console](https://console.firebase.google.com/).
-2. Habilitar **Authentication** (método: Email/Password).
-3. Crear una base de datos **Firestore** en modo producción.
-4. Registrar una app web y copiar la configuración en `.env` (ver `.env.example`).
-5. Instalar Firebase CLI: `npm install -g firebase-tools`
-6. Iniciar sesión: `firebase login`
+Ver `.env.example`. **Nunca** commitear el archivo `.env`.
 
-## Deploy
+## Build y deploy
 
 ```bash
 # Build de producción
 npm run build
 
 # Deploy a Firebase Hosting
-npx firebase deploy --only hosting
+firebase deploy --only hosting
+
+# Deploy de reglas de Firestore
+firebase deploy --only firestore:rules
 ```
 
-## Variables de entorno
+## Fase 0 — Validación de infraestructura
 
-Ver `.env.example` para la lista completa de variables requeridas.
-**Nunca** subir el archivo `.env` al repositorio.
+La página principal lee el documento `test/connection` de Firestore y muestra:
 
-## Seguridad
+- **"Conexión OK"** — infraestructura funcionando correctamente
+- **Mensaje de error** — problema de conexión o configuración
 
-Las reglas de control de acceso se encuentran en `firestore.rules`.
-Cada usuario accede exclusivamente a sus propios datos (`usuarios/{uid}/...`).
-El rol de cada usuario se gestiona mediante Custom Claims de Firebase.
-
-## Licencia
-
-MIT
+Antes del primer deploy, crear el documento en la consola de Firebase:
+- Colección: `test` / Documento: `connection` / Campo: `status = "ok"`
