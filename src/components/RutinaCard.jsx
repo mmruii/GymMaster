@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import RutinaForm   from './RutinaForm.jsx'
-import ConfirmDialog from './ConfirmDialog.jsx'
+import { Link }       from 'react-router-dom'
+import RutinaForm     from './RutinaForm.jsx'
+import ConfirmDialog  from './ConfirmDialog.jsx'
 
 /**
  * @param {{
@@ -38,7 +39,11 @@ export default function RutinaCard({ rutina, ownerUid, currentUid, currentRole, 
         />
       ) : (
         <>
-          <h3 style={{ margin: '0 0 0.25rem' }}>{rutina.nombre}</h3>
+          <h3 style={{ margin: '0 0 0.25rem' }}>
+            <Link to={`/rutinas/${rutina.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+              {rutina.nombre}
+            </Link>
+          </h3>
           {rutina.descripcion && <p style={{ margin: '0 0 0.5rem', color: '#555' }}>{rutina.descripcion}</p>}
           <small style={{ color: '#888' }}>
             Creada: {formatDate(rutina.fechaCreacion)}

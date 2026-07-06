@@ -44,15 +44,25 @@ service cloud.firestore {
                       && (request.auth.uid == userId
                           || request.auth.token.role == "admin");
 
-        // Ejercicios dentro de cada rutina (spec 006 los completa)
+        // Ejercicios dentro de cada rutina
         match /ejercicios/{ejercicioId} {
+
+          allow create, update: if request.auth != null
+                                && request.auth.uid == userId
+                                && request.resource.data.nombre.trim() != ""
+                                && request.resource.data.peso is number
+                                && request.resource.data.peso >= 0
+                                && request.resource.data.repeticiones is int
+                                && request.resource.data.repeticiones > 0;
+
           allow read: if request.auth != null
                       && (request.auth.uid == userId
                           || request.auth.token.role == "admin");
-          allow create, update: if request.auth != null && request.auth.uid == userId;
+
+          // Solo el propietario puede eliminar ejercicios individualmente
+          // (admin elimina vía borrar la rutina completa → Cloud Function)
           allow delete: if request.auth != null
-                        && (request.auth.uid == userId
-                            || request.auth.token.role == "admin");
+                        && request.auth.uid == userId;
         }
       }
     }
